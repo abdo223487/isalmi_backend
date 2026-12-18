@@ -129,3 +129,4 @@ C:\Users\Lenovo\Desktop\Alhdad\.Net\IslamiApi_final\IslamiApi\obj\Debug\net10.0\
 C:\Users\Lenovo\Desktop\Alhdad\.Net\IslamiApi_final\IslamiApi\obj\Debug\net10.0\IslamiApi.pdb
 C:\Users\Lenovo\Desktop\Alhdad\.Net\IslamiApi_final\IslamiApi\obj\Debug\net10.0\IslamiApi.genruntimeconfig.cache
 C:\Users\Lenovo\Desktop\Alhdad\.Net\IslamiApi_final\IslamiApi\obj\Debug\net10.0\ref\IslamiApi.dll
+C:\Users\Lenovo\Desktop\Alhdad\.Net\IslamiApi_final\IslamiApi\obj\Debug\net10.0\IslamiApi.sourcelink.json

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("IslamiApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+999912cf6185118b711961a669ea3c1b768857f0")]
 [assembly: System.Reflection.AssemblyProductAttribute("IslamiApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("IslamiApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using IslamiApi.Data;
 using IslamiApi.Hubs;
+using IslamiApi.Haqq;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +15,8 @@ var connStr = builder.Configuration.GetConnectionString("DefaultConnection")
 
 builder.Services.AddDbContext<AppDbContext>(opt =>
     opt.UseNpgsql(connStr));
+
+builder.Services.AddHaqq(connStr);
 
 // ── JWT Auth
 var jwtSecret = builder.Configuration["Jwt:Secret"]
@@ -86,11 +89,10 @@ builder.Services.AddCors(opt => opt.AddDefaultPolicy(p =>
 
 var app = builder.Build();
 
-// ── Ensure DB schema created (no migrations)
+// ── Database: جداول التطبيق + schema haqq
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.EnsureCreated();
+    await HaqqInstaller.InstallAsync(scope.ServiceProvider, app.Configuration);
 }
 
 // ── Middleware pipeline
@@ -98,6 +100,7 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.UseCors();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

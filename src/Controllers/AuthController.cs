@@ -28,6 +28,9 @@ public class AuthController(AppDbContext db, IConfiguration config) : Controller
             return BadRequest(new ErrorResponse("invalid_email"));
 
         var isAdmin = req.Password.Contains("@admin");
+        // تسجيل الأدمن من بره مقفول افتراضيًا (SRS: الأدمن بيعمله فريق التطوير)
+        if (isAdmin && !config.GetValue<bool>("Auth:AllowAdminRegistration"))
+            return BadRequest(new ErrorResponse("admin_registration_disabled"));
         var cleanPassword = req.Password.Replace("@admin", "");
 
         if (cleanPassword.Length < 8)
