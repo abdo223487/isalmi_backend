@@ -16,7 +16,7 @@ public record AudioRequest(string AudioUrl, int? Duration);
 [ApiController]
 [Route("api/admin")]
 [Authorize(Roles = "admin")]
-public class HaqqAdminController(HaqqDbContext db, AppDbContext app) : ControllerBase
+public class HaqqAdminController(HaqqDbContext db, AppDbContext app, Microsoft.Extensions.Caching.Distributed.IDistributedCache cache) : ControllerBase
 {
     [HttpGet("users")]
     public async Task<IActionResult> Users(string? search, int page = 1)
@@ -65,6 +65,7 @@ public class HaqqAdminController(HaqqDbContext db, AppDbContext app) : Controlle
         if (!Apply(l, req)) return BadRequest(new ErrorResponse("invalid_content"));
         db.Lessons.Add(l);
         await db.SaveChangesAsync();
+        await cache.TryRemoveAsync("haqq:lessons");
         return Ok(l);
     }
 
@@ -75,6 +76,7 @@ public class HaqqAdminController(HaqqDbContext db, AppDbContext app) : Controlle
         if (l is null) return NotFound(new ErrorResponse("not_found"));
         if (!Apply(l, req)) return BadRequest(new ErrorResponse("invalid_content"));
         await db.SaveChangesAsync();
+        await cache.TryRemoveAsync("haqq:lessons");
         return Ok(l);
     }
 
@@ -86,6 +88,7 @@ public class HaqqAdminController(HaqqDbContext db, AppDbContext app) : Controlle
         // مسح الليسون بيمسح تلوين التجويد وتقدم المتعلمين
         db.Lessons.Remove(l);
         await db.SaveChangesAsync();
+        await cache.TryRemoveAsync("haqq:lessons");
         return NoContent();
     }
 

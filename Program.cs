@@ -16,7 +16,15 @@ var connStr = builder.Configuration.GetConnectionString("DefaultConnection")
 builder.Services.AddDbContext<AppDbContext>(opt =>
     opt.UseNpgsql(connStr));
 
-builder.Services.AddHaqq(connStr);
+builder.Services.AddHaqq(connStr, builder.Configuration);
+
+// ── Sentry (بيشتغل بس لو Sentry:Dsn متظبط)
+builder.WebHost.UseSentry(o =>
+{
+    o.Dsn = builder.Configuration["Sentry:Dsn"] ?? "";
+    o.Environment = builder.Environment.EnvironmentName;
+    o.TracesSampleRate = double.TryParse(builder.Configuration["Sentry:TracesSampleRate"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var r) ? r : 0.1;
+});
 
 // ── JWT Auth
 var jwtSecret = builder.Configuration["Jwt:Secret"]

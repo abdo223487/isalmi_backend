@@ -92,8 +92,8 @@ public class MemorisationController(HaqqDbContext db, RecordingStore store, ISpe
 
     async Task<IActionResult> Assess(MemorisationGoal g, MemoAttempt attempt, CancellationToken ct)
     {
-        var path = store.FullPath(attempt.RecordingUrl);
-        if (!System.IO.File.Exists(path)) return Error(400, "no_recording");
+        var path = await store.LocalPathAsync(attempt.RecordingUrl, ct);
+        if (path is null) return Error(400, "no_recording");
         var ayahs = await RangeAyahs(g);
         AiResult r;
         try { r = await ai.AnalyzeAsync(path, string.Join("\n", ayahs.Select(a => a.Text)), ct); }

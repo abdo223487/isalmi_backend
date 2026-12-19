@@ -4,14 +4,17 @@ using Microsoft.EntityFrameworkCore;
 namespace IslamiApi.Haqq.Controllers;
 
 [Route("api")]
+public record LessonItem(int Id, string Title, string? Description, string? ImageUrl, string? ColorCode);
+
 public class LessonsController(HaqqDbContext db, RecordingStore store, ISpeechAnalyzer ai,
-    AchievementService achievements, IConfiguration config) : LearnerController
+    AchievementService achievements, IConfiguration config, Microsoft.Extensions.Caching.Distributed.IDistributedCache cache) : LearnerController
 {
     decimal PassAccuracy => decimal.Parse(config["Haqq:PassAccuracy"] ?? "80");
 
     [HttpGet("lessons")]
-    public async Task<IActionResult> List() => Ok(await db.Lessons.OrderBy(l => l.Id)
-        .Select(l => new { l.Id, l.Title, l.Description, l.ImageUrl, l.ColorCode }).ToListAsync());
+    public async Task<IActionResult> List() => Ok(await cache.GetOrCreateAsync("haqq:lessons", TimeSpan.FromMinutes(10),
+        () => db.Lessons.OrderBy(l => l.Id)
+            .Select(l => new LessonItem(l.Id, l.Title, l.Description, l.ImageUrl, l.ColorCode)).ToListAsync()));
 
     [HttpGet("lessons/{id:int}")]
     public async Task<IActionResult> Get(int id)
@@ -75,8 +78,8 @@ public class LessonsController(HaqqDbContext db, RecordingStore store, ISpeechAn
         var a = await Owned(id);
         if (a is null) return Error(404, "not_found");
         if (a.Status == "completed") return Error(409, "attempt_completed");
-        var path = store.FullPath(a.RecordingUrl);
-        if (a.RecordingUrl == "" || !System.IO.File.Exists(path)) return Error(400, "no_recording");
+        var path = await store.LocalPathAsync(a.RecordingUrl, ct);
+        if (path is null) return Error(400, "no_recording");
         var test = await db.TestContents.Where(c => c.LessonId == a.LessonId).OrderBy(c => c.Id).FirstOrDefaultAsync();
         if (test is null) return Error(404, "no_test_content");
 

@@ -5,13 +5,15 @@ using Microsoft.EntityFrameworkCore;
 namespace IslamiApi.Haqq.Controllers;
 
 [Route("api/quran")]
-public class QuranController(HaqqDbContext db) : LearnerController
+public class QuranController(HaqqDbContext db, Microsoft.Extensions.Caching.Distributed.IDistributedCache cache) : LearnerController
 {
     [HttpGet("surahs")]
-    public async Task<IActionResult> Surahs() => Ok(await db.Surahs.OrderBy(s => s.Number).ToListAsync());
+    public async Task<IActionResult> Surahs() => Ok(await cache.GetOrCreateAsync("haqq:surahs", TimeSpan.FromHours(1),
+        () => db.Surahs.OrderBy(s => s.Number).ToListAsync()));
 
     [HttpGet("reciters")]
-    public async Task<IActionResult> Reciters() => Ok(await db.Reciters.OrderBy(r => r.Id).ToListAsync());
+    public async Task<IActionResult> Reciters() => Ok(await cache.GetOrCreateAsync("haqq:reciters", TimeSpan.FromHours(1),
+        () => db.Reciters.OrderBy(r => r.Id).ToListAsync()));
 
     [HttpGet("surahs/{surahId:int}/ayahs")]
     public async Task<IActionResult> Ayahs(int surahId)

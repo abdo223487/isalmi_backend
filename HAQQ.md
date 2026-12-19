@@ -41,3 +41,18 @@
 - **تسجيل الأدمن بـ `@admin`** اتقفل (`Auth:AllowAdminRegistration=false`) لأن SRS بيقول الأدمن بيتعمل من الفريق. الأدمن بيتعمل من `Haqq:Admin:*` عند أول تشغيل.
 - **ماتعملش**: 3D مخارج الحروف (UC-07) مالوش جداول ولا endpoints في الـ SRS.
 - **الأمان:** appsettings فيها connection string بباسورد. انقله لـ environment variables قبل ما ترفعه على GitHub، وغيّر `Jwt:Secret`.
+
+## إضافات: R2 وRedis وSentry وإعادة المحاولة
+
+كلها بتتظبط من `appsettings.json`، ولو فاضية الكود بيشتغل زي الأول:
+
+| الإعداد | الأثر |
+| --- | --- |
+| `Haqq:R2:AccountId / AccessKeyId / SecretAccessKey / Bucket` | التسجيلات بتترفع على Cloudflare R2. الفولدر المحلي بيفضل نسخة مؤقتة لإرسال الملف لخدمة الـ AI، والـ daily job بيمسح التسجيلات الأقدم من 30 يوم من R2 كمان |
+| `Redis:Connection` | كاش لـ surahs وreciters وقايمة lessons (الدروس بتتمسح من الكاش لما الأدمن يضيف أو يعدل أو يمسح درس). لو فاضي بيستخدم ذاكرة السيرفر |
+| `Sentry:Dsn` | تسجيل الأخطاء في Sentry. لو فاضي Sentry مقفول |
+| `Haqq:Ai:Retries` | عدد إعادة المحاولة لو خدمة الـ AI فشلت (شبكة أو 5xx أو timeout). الافتراضي 2، وبينتظر ثانية ثم ثانيتين |
+
+**الـ CDN**: ده إعداد في Cloudflare (DNS proxy) مش كود. ومعظم الـ endpoints محتاجة تسجيل دخول، فالـ CDN مش هيكاشيها غير لو قررتوا تفتحوا endpoints القرآن من غير login.
+
+**مش متجرب**: الكود ده ما اتعملش له build ولا تشغيل (الـ sandbox مفيهوش .NET 10 ولا NuGet). شغّل `dotnet build` الأول وقولي أي error.
